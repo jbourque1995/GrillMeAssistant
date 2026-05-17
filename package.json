@@ -1,0 +1,49 @@
+{
+  "name": "grill-me-desktop",
+  "version": "1.0.4",
+  "description": "A local Electron app for collecting answers to ChatGPT grill-me coding/design sessions without API calls.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "package:win": "electron-builder --win portable",
+    "package:linux": "electron-builder --linux AppImage",
+    "package:mac": "electron-builder --mac dmg"
+  },
+  "keywords": [
+    "electron",
+    "quiz",
+    "chatgpt",
+    "grill-me",
+    "coding-practice"
+  ],
+  "author": "Jordan Bourque",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.jordanbourque.grillme",
+    "productName": "Grill Me Assistant",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "assets/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "portable"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "mac": {
+      "target": "dmg"
+    }
+  }
+}

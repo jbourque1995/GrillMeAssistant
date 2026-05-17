@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grill Me Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>Grill Me Assistant</h1>
+      </div>
+      <nav class="tabs" aria-label="Application tabs">
+        <button class="tab active" data-tab="setup">Setup</button>
+        <button class="tab" data-tab="quiz">Quiz</button>
+        <button class="tab" data-tab="prompt">Prompt</button>
+        <button class="tab" data-tab="shortcuts">Shortcuts</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="setup" class="tab-panel active">
+        <div class="setup-grid">
+          <section class="panel tall-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Step 1</p>
+                <h2>Ask ChatGPT to grill you</h2>
+              </div>
+              <button id="copyPromptBtn" class="ghost-btn">Copy prompt</button>
+            </div>
+            <textarea id="formatPrompt" class="prompt-box" readonly></textarea>
+            <p class="hint">Paste this into ChatGPT before coding. Then paste ChatGPT's questions into the box on the right.</p>
+          </section>
+
+          <section class="panel tall-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Step 2</p>
+                <h2>Paste questions</h2>
+              </div>
+              <button id="parseBtn" class="primary-btn">Parse & start</button>
+            </div>
+            <textarea id="questionInput" class="input-box" placeholder="Example:\n1. Should this be an Electron desktop app?\n2. What should the title of the app be?\n3. Should the UI feel minimal or game-like?\n4. Which answer format should be used?\na) Numbered answers only\nb) Questions and answers\nc) JSON\n5. Should fill-in responses allow multiple lines?"></textarea>
+            <div id="parseSummary" class="parse-summary"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="quiz" class="tab-panel">
+        <div id="emptyQuiz" class="empty-state">
+          <div class="empty-card">
+            <h2>No active round yet</h2>
+            <p>Paste a numbered question set in Setup, then press <strong>Parse & start</strong>.</p>
+            <button class="primary-btn" data-switch-tab="setup">Go to Setup</button>
+          </div>
+        </div>
+
+        <div id="quizLayout" class="quiz-layout hidden">
+          <section class="quiz-main">
+            <div class="quiz-toolbar">
+              <button id="prevBtn" class="ghost-btn">← Previous</button>
+              <div class="progress-wrap">
+                <div class="progress-label"><span id="questionCounter">Question 1 / 1</span><span id="questionTypeBadge" class="type-badge">yes/no</span></div>
+                <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+              </div>
+              <button id="skipBtn" class="ghost-btn">Skip →</button>
+            </div>
+
+            <div id="questionCard" class="question-card">
+              <div class="card-actions">
+                <button id="undecidedBtn" class="edit-floating undecided-floating" title="Submit an undecided answer">Undecided</button>
+                <button id="editQuestionBtn" class="edit-floating" title="Manually override current answer">Override</button>
+              </div>
+              <div id="questionText" class="question-text"></div>
+              <div id="answerArea" class="answer-area"></div>
+            </div>
+
+            <div id="editPanel" class="edit-panel hidden">
+              <div class="panel-heading compact">
+                <div>
+                  <p class="eyebrow">Manual override</p>
+                  <h3>Submit a custom answer</h3>
+                </div>
+                <button id="closeEditBtn" class="ghost-btn">Close</button>
+              </div>
+              <p class="hint">Use this when the detected interaction style is not convenient. It does not change the question type; it only submits your answer for this question.</p>
+              <label>Your answer</label>
+              <textarea id="overrideAnswerText" class="edit-textarea override-answer" placeholder="Type the answer you want saved for this question. Enter submits. Shift+Enter adds a line."></textarea>
+              <button id="submitOverrideBtn" class="primary-btn">Submit override</button>
+            </div>
+          </section>
+
+          <aside class="answers-panel">
+            <div class="panel-heading compact">
+              <div>
+                <p class="eyebrow">Live output</p>
+                <h2>Answer sheet</h2>
+              </div>
+              <button id="copyLiveBtn" class="ghost-btn">Copy</button>
+            </div>
+            <textarea id="liveOutput" class="output-box" readonly></textarea>
+            <p class="hint">Only submitted answers appear here. Revisiting a question temporarily removes its line until you submit again.</p>
+
+            <div id="finalPanel" class="final-panel hidden">
+              <div class="panel-heading compact">
+                <div>
+                  <p class="eyebrow">Finished</p>
+                  <h2>Paste back into ChatGPT</h2>
+                </div>
+                <button id="copyFinalBtn" class="primary-btn">Copy final</button>
+              </div>
+              <textarea id="finalOutput" class="output-box final-output" readonly></textarea>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="prompt" class="tab-panel">
+        <section class="panel readable-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Recommended ChatGPT setup prompt</p>
+              <h2>Simple format for reliable parsing</h2>
+            </div>
+            <button id="copyPromptBtn2" class="ghost-btn">Copy prompt</button>
+          </div>
+          <textarea id="formatPromptMirror" class="prompt-box large" readonly></textarea>
+          <div class="format-rules">
+            <h3>Parser rules</h3>
+            <p>The app accepts numbered or unnumbered questions. Multiple-choice options should sit below their question as <code>a)</code>, <code>b)</code>, <code>c)</code>, etc. Either/or questions should contain exactly two clear options joined by <code>or</code>. When the parser detects an either/or question, the quiz screen can switch that card between either/or buttons and a fill-in answer box in case the word <code>or</code> was part of an open-ended question.</p>
+          </div>
+        </section>
+      </section>
+
+      <section id="shortcuts" class="tab-panel">
+        <section class="panel readable-panel">
+          <p class="eyebrow">Keyboard-first flow</p>
+          <h2>Shortcuts</h2>
+          <div class="shortcut-grid">
+            <div class="shortcut-card"><kbd>←</kbd><span>No / False, or the left option for either/or questions</span></div>
+            <div class="shortcut-card"><kbd>→</kbd><span>Yes / True, or the right option for either/or questions</span></div>
+            <div class="shortcut-card"><kbd>↑</kbd><span>Move up multiple-choice options</span></div>
+            <div class="shortcut-card"><kbd>↓</kbd><span>Move down multiple-choice options</span></div>
+            <div class="shortcut-card"><kbd>Enter</kbd><span>Submit selected multiple-choice, fill-in, or override answer</span></div>
+            <div class="shortcut-card"><kbd>Shift</kbd> + <kbd>Enter</kbd><span>New line inside fill-in or override answers</span></div>
+            <div class="shortcut-card"><kbd>Override</kbd><span>Use the Override button to submit a custom fill-in answer for any question type</span></div>
+            <div class="shortcut-card"><kbd>Undecided</kbd><span>Submit “Undecided, you can pick what you think is best in terms of user experience.” and move to the next question</span></div>
+            <div class="shortcut-card"><kbd>Or / Fill-in</kbd><span>On detected either/or questions, switch between left/right option buttons and a fill-in answer box</span></div>
+            <div class="shortcut-card"><kbd>A-Z</kbd><span>Select matching multiple-choice letter</span></div>
+            <div class="shortcut-card"><kbd>1-9</kbd><span>Select matching multiple-choice number</span></div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>
